@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diabetes Prediction</title>
+    <style>
+        :root {
+            --primary: #0f766e;
+            --primary-dark: #115e59;
+            --bg: #f3f6fb;
+            --card: #ffffff;
+            --text: #1f2937;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, var(--bg) 60%);
+            margin: 0;
+            padding: 30px;
+            color: var(--text);
+        }
+        .container {
+            max-width: 820px;
+            margin: auto;
+            background: var(--card);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+        h1 {
+            margin-top: 0;
+            color: var(--primary);
+        }
+        .subtitle {
+            margin-top: 0;
+            color: #4b5563;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        .field {
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            font-size: 14px;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input {
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+            outline: none;
+        }
+        button {
+            margin-top: 18px;
+            width: 100%;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        button:hover {
+            background: var(--primary-dark);
+        }
+        .result {
+            margin-top: 18px;
+            padding: 12px;
+            border-radius: 8px;
+            background: #ecfeff;
+            border: 1px solid #99f6e4;
+        }
+        .error {
+            margin-top: 18px;
+            padding: 12px;
+            border-radius: 8px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+        }
+        .precautions {
+            margin-top: 18px;
+            padding: 14px 16px;
+            border-radius: 10px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+        }
+        .precautions h2 {
+            margin: 0 0 8px 0;
+            font-size: 18px;
+            color: #0f172a;
+        }
+        .precaution-note {
+            margin: 0 0 8px 0;
+            color: #475569;
+            font-size: 14px;
+        }
+        .precautions ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        .precautions li {
+            margin-bottom: 6px;
+            color: #374151;
+        }
+        @media (max-width: 760px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Diabetes Prediction System</h1>
+        <p class="subtitle">Enter patient health parameters and click predict.</p>
+        <form method="post">
+            <div class="grid">
+                <div class="field">
+                    <label>Pregnancies</label>
+                    <input type="number" step="1" name="Pregnancies" value="{{ values['Pregnancies'] }}" required>
+                </div>
+                <div class="field">
+                    <label>Glucose (Sugar)</label>
+                    <input type="number" step="0.1" name="Glucose" value="{{ values['Glucose'] }}" required>
+                </div>
+                <div class="field">
+                    <label>Blood Pressure</label>
+                    <input type="number" step="0.1" name="BloodPressure" value="{{ values['BloodPressure'] }}" required>
+                </div>
+                <div class="field">
+                    <label>Skin Thickness</label>
+                    <input type="number" step="0.1" name="SkinThickness" value="{{ values['SkinThickness'] }}" required>
+                </div>
+                <div class="field">
+                    <label>Insulin</label>
+                    <input type="number" step="0.1" name="Insulin" value="{{ values['Insulin'] }}" required>
+                </div>
+                <div class="field">
+                    <label>BMI</label>
+                    <input type="number" step="0.1" name="BMI" value="{{ values['BMI'] }}" required>
+                </div>
+                <div class="field">
+                    <label>Diabetes Pedigree Function</label>
+                    <input type="number" step="0.001" name="DiabetesPedigreeFunction" value="{{ values['DiabetesPedigreeFunction'] }}" required>
+                </div>
+                <div class="field">
+                    <label>Age</label>
+                    <input type="number" step="1" name="Age" value="{{ values['Age'] }}" required>
+                </div>
+                <div class="field">
+                    <label>Cholesterol</label>
+                    <input type="number" step="0.1" name="Cholesterol" value="{{ values['Cholesterol'] }}" required>
+                </div>
+                <div class="field">
+                    <label>HbA1c</label>
+                    <input type="number" step="0.1" name="HbA1c" value="{{ values['HbA1c'] }}" required>
+                </div>
+            </div>
+            <button type="submit">Predict Diabetes Risk</button>
+        </form>
+
+        {% if prediction %}
+            <div class="result">
+                <strong>Prediction:</strong> {{ prediction }}<br>
+                <strong>Model Probability:</strong> {{ probability }}
+            </div>
+        {% endif %}
+
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+
+        <div class="precautions">
+            <h2>{{ risk_level }}</h2>
+            <p class="precaution-note">
+                {% if prediction %}
+                    Recommendations based on the current prediction result.
+                {% else %}
+                    General preventive recommendations are shown below.
+                {% endif %}
+            </p>
+            <ul>
+                {% for item in precautions %}
+                    <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</body>
+</html>
